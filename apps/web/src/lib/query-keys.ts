@@ -40,6 +40,11 @@ export const queryKeys = {
     range: (from: string, to: string) => ["daily-closes", "range", from, to] as const,
     pending: ["daily-closes", "pending"] as const,
   },
+  mobilePayments: {
+    all: ["mobile-payments"] as const,
+    pending: ["mobile-payments", "pending"] as const,
+    ofClose: (closeId: string) => ["mobile-payments", "close", closeId] as const,
+  },
   shoppingList: ["shopping-list"] as const,
   tasks: ["tasks"] as const,
   taskAssignees: ["tasks", "assignees"] as const,
@@ -66,3 +71,4 @@ export const isTripsKey = startsWith(queryKeys.trips.all);
 export const isDailyClosesKey = startsWith(queryKeys.dailyCloses.all);
 export const isSuppliersKey = startsWith(queryKeys.suppliers);
 export const isPayablesKey = startsWith(queryKeys.payables.all);
+export const isMobilePaymentsKey = startsWith(queryKeys.mobilePayments.all);

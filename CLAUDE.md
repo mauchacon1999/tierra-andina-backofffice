@@ -58,7 +58,8 @@ Business context and phases live in `docs/plan.md`. Read it before starting a ne
 > **Mobile payments** (in progress; `docs/modules/mobile-payments.md`): table `mobile_payments`,
 > `readMobilePaymentReceipt` in `@ta/core` (reads the OCR text of a receipt photo) and
 > `/api/v1/mobile-payments` (manager/owner; pending until a close takes them, the close's
-> "Pago móvil" is their sum; once in a close only the owner changes them).
+> "Pago móvil" is their sum; once in a close only the owner changes them); screen
+> `/mobile-payments` (photo read on the phone with tesseract.js, or typed).
 > **Fiados** (phase 3, in progress): API `/api/v1/customers/credit`, `/customers/:id/credit`,
 > payments (owner and manager, the manager today's only; balances per currency, no rate).
 > Next (docs/plan.md): phase 1 leftovers (push,
@@ -83,6 +84,7 @@ Business context and phases live in `docs/plan.md`. Read it before starting a ne
 | Forms (web)               | React Hook Form + `@hookform/resolvers/zod`                                 |
 | i18n (web)                | next-intl (one locale, es-VE; no locale in the URL)                         |
 | Date picker (web)         | react-day-picker (`Calendar`, `DateField` in `components/ui/`)              |
+| OCR (web)                 | tesseract.js (receipt photos read in the browser; never uploaded)           |
 | Decimal math              | decimal.js                                                                  |
 | Tests                     | `bun test` (core, validators, api) · Vitest + Testing Library + jsdom (web) |
 

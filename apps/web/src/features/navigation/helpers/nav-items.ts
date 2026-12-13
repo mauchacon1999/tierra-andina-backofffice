@@ -11,6 +11,7 @@ import {
   PencilLine,
   ShoppingBasket,
   ShoppingCart,
+  Smartphone,
   Store,
   Tag,
   Truck,
@@ -24,6 +25,7 @@ export type NavItem = {
   labelKey:
     | "home"
     | "dailyClose"
+    | "mobilePayments"
     | "closes"
     | "shoppingList"
     | "tasks"
@@ -50,6 +52,12 @@ const EVERYONE = ["owner", "manager", "receiver"] as const;
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", labelKey: "home", icon: House, roles: EVERYONE },
   { href: "/close", labelKey: "dailyClose", icon: Calculator, roles: ["owner", "manager"] },
+  {
+    href: "/mobile-payments",
+    labelKey: "mobilePayments",
+    icon: Smartphone,
+    roles: ["owner", "manager"],
+  },
   {
     href: "/closes",
     labelKey: "closes",

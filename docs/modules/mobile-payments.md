@@ -16,6 +16,19 @@ into the daily close (owner decisions, 2026-12-13). Business rules: `docs/domain
 - **Duplicates:** a reference already registered in the store is rejected.
 - No verification step: being registered is enough.
 
+## Screen `/mobile-payments` (manager and owner)
+
+- Count and total in Bs of the payments waiting for the close, and their list (`DataTable`:
+  amount, reference, date, bank, phone / cédula, who registered it) with "Corregir" and
+  "Eliminar" (asks first).
+- "Registrar pago" opens the form. "Tomar foto del pago" opens the camera (or the gallery); the
+  photo is read on the phone (`features/mobile-payments/api/receipt-ocr.ts`, tesseract.js) and
+  the fields it could read are filled. The form says whether everything was read, what is
+  missing, or that the photo could not be read; the data can always be typed.
+- tesseract.js downloads its engine and the Spanish model from cdn.jsdelivr.net the first time
+  (a few MB, then cached by the browser); only that code and model come from the CDN, the photo
+  never leaves the phone. The worker stays alive between photos.
+
 ## Reading the receipt (`readMobilePaymentReceipt`)
 
 Best guess per field, `null` when unsure; the manager always reviews the form before saving.
@@ -48,5 +61,5 @@ Best guess per field, `null` when unsure; the manager always reviews the form be
 - [x] Table `mobile_payments` (migration `0016_mobile_payments`) and constraint tests.
 - [x] `readMobilePaymentReceipt` / `parseReceiptAmount` in `@ta/core`.
 - [x] API `/api/v1/mobile-payments` (`docs/api.http`) and the close taking pending payments.
-- [ ] Screen `/mobile-payments` (camera + OCR + form, today's pending list).
+- [x] Screen `/mobile-payments` (camera + OCR + form, pending list).
 - [ ] `/close` and `/closes/[date]` show the payments of the close.

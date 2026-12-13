@@ -62,7 +62,8 @@
     "payables": "Cuentas por pagar",
     "suppliers": "Proveedores",
     "localPurchases": "Compras locales",
-    "manualPrices": "Precio manual"
+    "manualPrices": "Precio manual",
+    "mobilePayments": "Pagos móviles"
   },
   "apiErrors": {
     "NETWORK_ERROR": "No se pudo conectar con la API",
@@ -1078,5 +1079,54 @@
       "total": "Costo real"
     },
     "view": "Ver"
+  },
+  "mobilePayments": {
+    "pageTitle": "Pagos móviles",
+    "title": "Pagos móviles",
+    "subtitle": "Registra cada pago móvil cuando el cliente lo muestre. Entran solos en el próximo cierre.",
+    "label": "Pagos móviles por cerrar",
+    "pendingCount": "{count, plural, =0 {Sin pagos por cerrar} one {# pago por cerrar} other {# pagos por cerrar}}",
+    "totalLabel": "Total por cerrar",
+    "new": "Registrar pago",
+    "editTitle": "Corregir pago",
+    "edit": "Corregir",
+    "delete": "Eliminar",
+    "deleteQuestion": "¿Eliminar este pago móvil?",
+    "deleteFailed": "No se pudo eliminar el pago",
+    "loadFailed": "No se pudieron cargar los pagos",
+    "empty": "Aún no hay pagos móviles por cerrar.",
+    "rowName": "Pago {reference}",
+    "saveFailed": "No se pudo guardar el pago",
+    "columns": {
+      "amount": "Monto",
+      "reference": "Referencia",
+      "date": "Fecha",
+      "bank": "Banco",
+      "payer": "Teléfono / cédula",
+      "registeredBy": "Registró"
+    },
+    "form": {
+      "amount": "Monto",
+      "reference": "Referencia",
+      "date": "Fecha del pago",
+      "bank": "Banco de origen",
+      "bankPlaceholder": "Busca por nombre o código",
+      "bankEmpty": "Ningún banco coincide",
+      "bankOpen": "Ver bancos",
+      "phone": "Teléfono de quien paga",
+      "idDocument": "Cédula de quien paga",
+      "save": "Guardar pago",
+      "saveEdit": "Guardar cambios",
+      "saving": "Guardando…"
+    },
+    "photo": {
+      "input": "Foto del pago móvil",
+      "take": "Tomar foto del pago",
+      "again": "Tomar otra foto",
+      "reading": "Leyendo la foto… {progress} %",
+      "review": "Listo. Revisa los datos leídos antes de guardar.",
+      "partial": "No se pudo leer todo. Completa los campos vacíos y revisa los demás.",
+      "failed": "No se pudo leer la foto. Toma otra o escribe los datos."
+    }
   }
 }

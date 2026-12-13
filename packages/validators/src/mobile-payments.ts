@@ -20,7 +20,7 @@ export const mobilePaymentReferenceSchema = z
 /** An empty or missing value is `null` (a cleared form field). */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess(
-    (v) => (v === undefined || (typeof v === "string" && v.trim() === "") ? null : v),
+    (v: string | null | undefined) => (v === undefined || v?.trim() === "" ? null : v),
     schema.nullable(),
   );
 
