@@ -8,6 +8,7 @@ import { exchangeRatesRoutes } from "@/modules/exchange-rates/exchange-rates.rou
 import { expenseCategoriesRoutes } from "@/modules/expense-categories/expense-categories.routes";
 import { homeRoutes } from "@/modules/home/home.routes";
 import { meRoutes } from "@/modules/me/me.routes";
+import { mobilePaymentsRoutes } from "@/modules/mobile-payments/mobile-payments.routes";
 import { payablesRoutes } from "@/modules/payables/payables.routes";
 import { paymentMethodsRoutes } from "@/modules/payment-methods/payment-methods.routes";
 import { priceListsRoutes } from "@/modules/price-lists/price-lists.routes";
@@ -38,6 +39,7 @@ export function v1Routes(): Hono<AppEnv> {
     .route("/payment-methods", paymentMethodsRoutes())
     .route("/customers", customersRoutes())
     .route("/daily-closes", dailyClosesRoutes())
+    .route("/mobile-payments", mobilePaymentsRoutes())
     .route("/users", usersRoutes())
     .route("/tasks", tasksRoutes())
     .route("/expense-categories", expenseCategoriesRoutes())

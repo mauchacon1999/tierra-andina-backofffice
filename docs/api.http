@@ -269,6 +269,8 @@ GET {{baseUrl}}/api/v1/customers?search=mar
 
 ### Submit a close (manager or owner) — 201; 409 CLOSE_EXISTS if that day already has one.
 ### The manager can only send today; another day is 422 CLOSE_DATE_LOCKED (the owner may).
+### Takes the pending pagos móviles dated up to that day; if there are any, the "Pago móvil"
+### amount is their sum and the typed one is ignored.
 POST {{baseUrl}}/api/v1/daily-closes
 Origin: http://localhost:3000
 Content-Type: application/json
@@ -316,7 +318,46 @@ POST {{baseUrl}}/api/v1/daily-closes/<close id>/approve
 Origin: http://localhost:3000
 
 ### Delete (owner) — 204. Approved closes too. That day can be submitted again. 403 for a manager
+### Its pagos móviles become pending again.
 DELETE {{baseUrl}}/api/v1/daily-closes/<close id>
+Origin: http://localhost:3000
+
+### Mobile payments received (manager or owner) ------------------------------------------------
+### docs/modules/mobile-payments.md. Errors: 404 MOBILE_PAYMENT_NOT_FOUND · 409
+### MOBILE_PAYMENT_DUPLICATE (same reference in the store) · 403 MOBILE_PAYMENT_LOCKED (a manager
+### touching a payment already in a close) · 422 MOBILE_PAYMENT_FUTURE_DATE
+
+### Pending payments (not in a close yet), oldest first — 200 { data, totalBs }
+GET {{baseUrl}}/api/v1/mobile-payments
+
+### Payments summed into a close
+GET {{baseUrl}}/api/v1/mobile-payments?closeId=<close id>
+
+### Register — 201. Bank, phone and cédula are optional (empty = null); phone and cédula are
+### normalized ("04141234567", "V12345678"); the reference keeps only its digits.
+POST {{baseUrl}}/api/v1/mobile-payments
+Origin: http://localhost:3000
+Content-Type: application/json
+
+{
+  "operationDate": "2026-12-13",
+  "amountBs": "1250.50",
+  "reference": "004512345678",
+  "payerBankCode": "0134",
+  "payerPhone": "0414-1234567",
+  "payerIdDocument": "V-12.345.678"
+}
+
+### Correct (replaces every field) — 200. In a close: owner only, and the close's "Pago móvil"
+### amount is recalculated.
+PUT {{baseUrl}}/api/v1/mobile-payments/<payment id>
+Origin: http://localhost:3000
+Content-Type: application/json
+
+{ "operationDate": "2026-12-13", "amountBs": "1300", "reference": "004512345678" }
+
+### Delete — 204 (same permissions as correcting)
+DELETE {{baseUrl}}/api/v1/mobile-payments/<payment id>
 Origin: http://localhost:3000
 
 ### Users of the active store (owner only), owners first; `isSelf` marks the caller

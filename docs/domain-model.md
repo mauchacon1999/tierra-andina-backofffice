@@ -235,8 +235,9 @@ where a **receiver** checks what arrives.
   manager registers each pago móvil during the day (amount in Bs, reference, operation date,
   payer's bank, phone and cédula), read from a photo of the customer's phone (OCR on the phone;
   the photo is never stored) or typed. A reference is registered once per store. Submitting a
-  close takes every pending payment of the store and its "Pago móvil" amount is their sum; a
-  payment registered after that close goes to the next one. Payments are not verified one by
+  close takes every pending payment of the store dated up to its day and its "Pago móvil"
+  amount is their sum (a close that took none keeps the typed amount); a payment registered
+  after that close goes to the next one. Deleting a close makes its payments pending again. Payments are not verified one by
   one: being registered is enough. Once in a close only the owner changes them.
 
 ---

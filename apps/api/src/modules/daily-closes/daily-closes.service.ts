@@ -6,6 +6,13 @@ import { recordAudit } from "@/lib/audit";
 import { AppError, ErrorCode } from "@/lib/errors";
 import type { Actor } from "@/lib/types";
 import { findOrCreateCustomer, findStoreCustomers } from "@/modules/customers/customers.service";
+import {
+  mobilePaymentMethodId,
+  paymentsOfClose,
+  releasePaymentsOfClose,
+  takePendingPayments,
+  totalBs,
+} from "@/modules/mobile-payments/mobile-payments.service";
 import { findActiveMethods } from "@/modules/payment-methods/payment-methods.service";
 
 import {
@@ -106,6 +113,26 @@ async function checkReferences(db: Executor, storeId: string, contents: CloseCon
   }
 }
 
+/**
+ * With registered pagos móviles, the close's "Pago móvil" amount is their sum and the typed one
+ * is ignored (docs/modules/mobile-payments.md). Without any, the typed amount stands (closes
+ * from before the module, or a day nobody registered them).
+ */
+function withMobilePaymentsTotal<T extends CloseContents>(
+  contents: T,
+  methodId: string,
+  payments: readonly { amountBs: string }[],
+): T {
+  if (payments.length === 0) return contents;
+  return {
+    ...contents,
+    payments: [
+      ...contents.payments.filter((p) => p.paymentMethodId !== methodId),
+      { paymentMethodId: methodId, amount: totalBs(payments) },
+    ],
+  };
+}
+
 /** Writes payments, credit sold (creating new customers) and expenses of a close. */
 async function writeContents(
   tx: Executor,
@@ -155,7 +182,8 @@ async function writeContents(
 /**
  * The manager's close of a business day (also the owner). One per store and day; the close
  * and its contents are written and audited in one transaction (the audit entry carries the
- * submitted contents).
+ * submitted contents). It takes the store's pending pagos móviles dated up to its day, and
+ * then its "Pago móvil" amount is their sum.
  * The manager's close is always today (Caracas). Only the owner can file another day.
  * @throws AppError CLOSE_DATE_LOCKED, CLOSE_EXISTS, PAYMENT_METHOD_NOT_FOUND, CUSTOMER_NOT_FOUND
  */
@@ -178,6 +206,7 @@ export async function submitDailyClose(
     );
   }
   await checkReferences(db, actor.storeId, input);
+  const mobileMethodId = await mobilePaymentMethodId(db);
 
   const id = await db.transaction(async (tx) => {
     const close = await insertClose(tx, {
@@ -190,12 +219,14 @@ export async function submitDailyClose(
       createdBy: actor.userId,
       updatedBy: actor.userId,
     });
-    await writeContents(tx, actor, close, input);
+    const taken = await takePendingPayments(tx, actor, close.id, input.businessDate);
+    const contents = withMobilePaymentsTotal(input, mobileMethodId, taken);
+    await writeContents(tx, actor, close, contents);
     await recordAudit(tx, actor, {
       tableName: "daily_closes",
       recordId: close.id,
       action: "insert",
-      changes: { ...close, contents: input },
+      changes: { ...close, contents, mobilePaymentIds: taken.map((p) => p.id) },
     });
     return close.id;
   });
@@ -224,6 +255,7 @@ export async function updateDailyClose(
     throw new AppError(ErrorCode.CLOSE_EXISTS, "Ese día ya tiene cierre.");
   }
   await checkReferences(db, actor.storeId, input);
+  const mobileMethodId = await mobilePaymentMethodId(db);
 
   await db.transaction(async (tx) => {
     const close = await updateCloseById(tx, id, {
@@ -234,7 +266,8 @@ export async function updateDailyClose(
       updatedBy: actor.userId,
     });
     await deleteCloseContents(tx, id);
-    await writeContents(tx, actor, close, input);
+    const ofClose = await paymentsOfClose(tx, actor.storeId, id);
+    await writeContents(tx, actor, close, withMobilePaymentsTotal(input, mobileMethodId, ofClose));
     await recordAudit(tx, actor, {
       tableName: "daily_closes",
       recordId: id,
@@ -294,17 +327,23 @@ export async function approveDailyClose(
 
 /**
  * The owner deletes a close, approved or not. Its payments, credit sales and expenses go with
- * it, and that day can be submitted again. Audited with the day and status that were removed.
+ * it, its pagos móviles become pending again, and that day can be submitted again. Audited
+ * with the day and status that were removed.
  * @throws AppError CLOSE_NOT_FOUND
  */
 export async function deleteDailyClose(db: Database, actor: Actor, id: string): Promise<void> {
   const before = await loadClose(db, actor.storeId, id);
   await db.transaction(async (tx) => {
+    const released = await releasePaymentsOfClose(tx, actor, id);
     await recordAudit(tx, actor, {
       tableName: "daily_closes",
       recordId: id,
       action: "delete",
-      changes: { businessDate: before.businessDate, status: before.status },
+      changes: {
+        businessDate: before.businessDate,
+        status: before.status,
+        releasedMobilePayments: released,
+      },
     });
     await deleteCloseContents(tx, id);
     await deleteCloseById(tx, id);

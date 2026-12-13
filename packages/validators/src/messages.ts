@@ -105,6 +105,7 @@ export const VALIDATION_MESSAGES_ES_VE = {
     phoneInvalid:
       "El teléfono debe tener 11 dígitos y empezar por 0412, 0414, 0416, 0422, 0424 o 0426",
     idDocumentInvalid: "Escribe la cédula o RIF con su letra (V, E, J, G o P) y sin puntos",
+    referenceInvalid: "La referencia debe tener entre 4 y 20 dígitos",
   },
   receipt: {
     receivedPacksRange: "Debe ser más de 0 y menos de lo comprado",

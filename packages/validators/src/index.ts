@@ -317,3 +317,17 @@ export type {
   UpdateCustomer,
   UpdateCustomerInput,
 } from "./customer-credit";
+export {
+  mobilePaymentInputSchema,
+  mobilePaymentListQuerySchema,
+  mobilePaymentListSchema,
+  mobilePaymentReferenceSchema,
+  mobilePaymentSchema,
+} from "./mobile-payments";
+export type {
+  MobilePayment,
+  MobilePaymentFields,
+  MobilePaymentInput,
+  MobilePaymentList,
+  MobilePaymentListQuery,
+} from "./mobile-payments";

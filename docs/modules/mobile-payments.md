@@ -31,11 +31,15 @@ Best guess per field, `null` when unsure; the manager always reviews the form be
 ## Link to the daily close
 
 - `mobile_payments.daily_close_id` is NULL while the payment is **pending**.
-- Submitting a close takes **every pending payment of the store** and the close's
-  "Pago móvil" amount (`daily_close_payments`) becomes their sum; the manager no longer types it.
+- Submitting a close takes **every pending payment of the store dated up to the close's day**
+  and the close's "Pago móvil" amount (`daily_close_payments`) becomes their sum; the typed
+  amount is ignored. A close that took no payments keeps the typed amount (closes from before
+  this module, or a day nobody registered them).
+- When the owner corrects the close, the amount stays the sum of its payments.
 - A payment registered after the close of its day stays pending and goes to the **next close**.
 - The manager can edit or delete a pending payment; once in a close, **only the owner** can,
-  and the close's "Pago móvil" amount is recalculated.
+  and the close's "Pago móvil" amount is recalculated (0 if the owner deletes them all).
+- A payment cannot be dated after today; one from an earlier day can be registered late.
 - Deleting a close releases its payments (they become pending again).
 - Closes submitted before this module keep their typed "Pago móvil" amount.
 
@@ -43,6 +47,6 @@ Best guess per field, `null` when unsure; the manager always reviews the form be
 
 - [x] Table `mobile_payments` (migration `0016_mobile_payments`) and constraint tests.
 - [x] `readMobilePaymentReceipt` / `parseReceiptAmount` in `@ta/core`.
-- [ ] API `/api/v1/mobile-payments` and the close taking pending payments.
+- [x] API `/api/v1/mobile-payments` (`docs/api.http`) and the close taking pending payments.
 - [ ] Screen `/mobile-payments` (camera + OCR + form, today's pending list).
 - [ ] `/close` and `/closes/[date]` show the payments of the close.
