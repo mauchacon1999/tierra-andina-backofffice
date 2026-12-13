@@ -733,7 +733,8 @@
     },
     "sentBy": "Enviado por {name}",
     "approvedBy": "Aprobado por {name}",
-    "batchValue": "Lote {batch}"
+    "batchValue": "Lote {batch}",
+    "mobileFromRegistered": "Suma de {count, plural, one {# pago móvil registrado} other {# pagos móviles registrados}}. Se corrigen en su lista, no aquí."
   },
   "closes": {
     "pageTitle": "Cierres",
@@ -1127,6 +1128,11 @@
       "review": "Listo. Revisa los datos leídos antes de guardar.",
       "partial": "No se pudo leer todo. Completa los campos vacíos y revisa los demás.",
       "failed": "No se pudo leer la foto. Toma otra o escribe los datos."
+    },
+    "ofClose": {
+      "title": "Pagos móviles del cierre",
+      "summary": "{count, plural, one {# pago} other {# pagos}} · {total}. Si corriges o eliminas uno, el monto de pago móvil del cierre se recalcula.",
+      "empty": "Este cierre no tiene pagos móviles registrados."
     }
   }
 }

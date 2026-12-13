@@ -74,11 +74,16 @@ export {
   isValidIdDocument,
   isValidMobilePhone,
   MOBILE_PHONE_PREFIXES,
+  mobilePaymentsForClose,
   normalizeIdDocument,
   normalizeMobilePhone,
   VE_BANKS,
 } from "./mobile-payment";
-export type { BankCode, MobilePaymentClipboardInput } from "./mobile-payment";
+export type {
+  BankCode,
+  MobilePaymentClipboardInput,
+  ReceivedMobilePayment,
+} from "./mobile-payment";
 export {
   balanceIn,
   balanceInBs,

@@ -1,4 +1,3 @@
-import type { MobilePayment } from "@ta/validators";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +11,7 @@ import { recognizeReceiptText } from "@/features/mobile-payments/api/receipt-ocr
 import { MobilePaymentsScreen } from "@/features/mobile-payments/components/mobile-payments-screen";
 import { ApiError } from "@/lib/api";
 import { setDesktop } from "@/testing/media";
+import { BANESCO_PAYMENT } from "@/testing/mobile-payment-fixtures";
 import { SwrTestWrapper } from "@/testing/swr-wrapper";
 import { todayBusinessDate } from "@/utils/format-date";
 
@@ -24,20 +24,6 @@ vi.mock("@/features/mobile-payments/api/mobile-payment-requests", () => ({
 vi.mock("@/features/mobile-payments/api/receipt-ocr", () => ({ recognizeReceiptText: vi.fn() }));
 
 const TODAY = todayBusinessDate();
-
-const BANESCO_PAYMENT: MobilePayment = {
-  id: "0199f000-0000-7000-8000-0000000000c1",
-  operationDate: "2026-12-12",
-  amountBs: "1250.5000",
-  reference: "004512345678",
-  payerBankCode: "0134",
-  payerBankName: "Banesco",
-  payerPhone: "04141234567",
-  payerIdDocument: "V12345678",
-  dailyCloseId: null,
-  registeredByName: "María",
-  createdAt: "2026-12-12T14:00:00.000Z",
-};
 
 // What the OCR returns from a photo of the customer's phone.
 const RECEIPT_TEXT = `Pago Móvil

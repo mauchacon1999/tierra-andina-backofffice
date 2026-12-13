@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 
 import { toDecimal } from "./decimal";
 import { InvalidValueError } from "./errors";
+import { sumDecimals } from "./rates";
 
 /*
  * Pago móvil data of a supplier (docs/modules/payables.md). The clipboard text is what the
@@ -130,4 +131,21 @@ export function formatPagoMovilClipboard(input: MobilePaymentClipboardInput): st
     throw new InvalidValueError("idDocument", `invalid "${idDocument}"`);
   }
   return [input.bankCode, phone, idDocument, formatMobilePaymentAmount(input.amountBs)].join("\n");
+}
+
+/** A pago móvil received from a customer, as far as the daily close cares. */
+export type ReceivedMobilePayment = { operationDate: string; amountBs: string };
+
+/**
+ * The pending pagos móviles a close of `businessDate` takes: those dated up to its day (a later
+ * one waits for the next close), and their sum in Bs — the close's "Pago móvil" amount
+ * (docs/modules/mobile-payments.md). The API applies the same rule in its query.
+ * `totalBs` has 4 decimals ("0.0000" when none is taken).
+ */
+export function mobilePaymentsForClose<T extends ReceivedMobilePayment>(
+  pending: readonly T[],
+  businessDate: string,
+): { payments: T[]; totalBs: string } {
+  const payments = pending.filter((p) => p.operationDate <= businessDate);
+  return { payments, totalBs: sumDecimals(payments.map((p) => p.amountBs)) };
 }

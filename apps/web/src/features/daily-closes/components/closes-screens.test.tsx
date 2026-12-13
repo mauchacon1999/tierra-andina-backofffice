@@ -11,9 +11,11 @@ import {
 } from "@/features/daily-closes/api/daily-close-requests";
 import { CloseDetailScreen } from "@/features/daily-closes/components/close-detail-screen";
 import { ClosesScreen } from "@/features/daily-closes/components/closes-screen";
+import { listMobilePayments } from "@/features/mobile-payments/api/mobile-payment-requests";
 import { METHODS, TUESDAY_CLOSE } from "@/testing/close-fixtures";
 import { getDateField, pickDate } from "@/testing/date-field";
 import { setDesktop } from "@/testing/media";
+import { BANESCO_PAYMENT, NO_MOBILE_PAYMENTS } from "@/testing/mobile-payment-fixtures";
 import { SwrTestWrapper } from "@/testing/swr-wrapper";
 
 const { push, replace, search } = vi.hoisted(() => ({
@@ -38,6 +40,10 @@ vi.mock("@/features/daily-closes/api/daily-close-requests", () => ({
   deleteDailyClose: vi.fn(),
   updateDailyClose: vi.fn(),
   searchCustomers: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock("@/features/mobile-payments/api/mobile-payment-requests", () => ({
+  listMobilePayments: vi.fn(),
 }));
 
 const { credits: _c, expenses: _e, ...SUMMARY } = TUESDAY_CLOSE;
@@ -134,6 +140,33 @@ describe("CloseDetailScreen (owner)", () => {
     push.mockReset();
     replace.mockReset();
     search.value = "";
+    vi.mocked(listMobilePayments).mockResolvedValue(NO_MOBILE_PAYMENTS);
+  });
+
+  it("lists the close's pagos móviles; its 'Pago móvil' is their sum when correcting", async () => {
+    setDesktop(true);
+    vi.mocked(listMobilePayments).mockResolvedValue({
+      data: [{ ...BANESCO_PAYMENT, dailyCloseId: TUESDAY_CLOSE.id }],
+      totalBs: "1250.5000",
+    });
+    render(<CloseDetailScreen />, { wrapper: SwrTestWrapper });
+
+    const table = await screen.findByRole("table", { name: "Pagos móviles del cierre" });
+    expect(within(table).getByText("004512345678")).toBeDefined();
+    expect(listMobilePayments).toHaveBeenCalledWith(TUESDAY_CLOSE.id);
+    expect(screen.getByText(/^1 pago · 1\.250,50/)).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Corregir" }));
+    const mobile = (await screen.findByLabelText("Pago móvil")) as HTMLInputElement;
+    await waitFor(() => expect(mobile.value).toBe("1250.5"));
+    expect(mobile.readOnly).toBe(true);
+  });
+
+  it("a close without registered pagos móviles shows no list of them", async () => {
+    render(<CloseDetailScreen />, { wrapper: SwrTestWrapper });
+    await screen.findByRole("button", { name: "Aprobar" });
+    await waitFor(() => expect(listMobilePayments).toHaveBeenCalled());
+    expect(screen.queryByText("Pagos móviles del cierre")).toBeNull();
   });
 
   it("approves after confirming", async () => {

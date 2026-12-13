@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextField } from "@/components/ui/text-field";
 import { CloseCreditRow } from "@/features/daily-closes/components/close-credit-row";
 import { CloseExpenseRow } from "@/features/daily-closes/components/close-expense-row";
+import { ClosePaymentFields } from "@/features/daily-closes/components/close-payment-fields";
 import { CloseReview } from "@/features/daily-closes/components/close-review";
 import { CloseTotals } from "@/features/daily-closes/components/close-totals";
 import {
@@ -60,31 +61,7 @@ export function CloseForm(props: CloseFormProps): React.JSX.Element {
         />
       )}
 
-      <Card className="space-y-4">
-        <h2 className="font-semibold">{t("payments")}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {f.methods.map((method, index) => (
-            <TextField
-              key={method.id}
-              label={method.name}
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              suffix={t(`currencies.${method.currency}`)}
-              error={errors.payments?.[index]?.amount?.message}
-              {...f.form.register(`payments.${index}.amount`)}
-            />
-          ))}
-          <TextField
-            label={t("cardBatch")}
-            autoComplete="off"
-            inputMode="numeric"
-            hint={t("cardBatchHint")}
-            error={errors.cardBatch?.message}
-            {...f.form.register("cardBatch")}
-          />
-        </div>
-      </Card>
+      <ClosePaymentFields f={f} />
 
       <Card className="space-y-3">
         <h2 className="font-semibold">{t("credits")}</h2>

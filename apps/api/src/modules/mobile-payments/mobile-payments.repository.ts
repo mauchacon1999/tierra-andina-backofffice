@@ -1,4 +1,5 @@
 import { type Executor, schema } from "@ta/db";
+import { MOBILE_PAYMENT_METHOD_CODE } from "@ta/validators";
 import { and, asc, eq, getTableColumns, isNull, lte } from "drizzle-orm";
 
 const { mobilePayments, dailyClosePayments, paymentMethods, users } = schema;
@@ -6,9 +7,6 @@ const { mobilePayments, dailyClosePayments, paymentMethods, users } = schema;
 export type MobilePaymentRecord = typeof mobilePayments.$inferSelect;
 export type MobilePaymentInsert = typeof mobilePayments.$inferInsert;
 export type MobilePaymentRow = MobilePaymentRecord & { registeredByName: string };
-
-/** Code of the "Pago móvil" payment method (seed data, domain-model §9.10). */
-export const MOBILE_PAYMENT_METHOD_CODE = "mobile_payment";
 
 function selectPayments(db: Executor) {
   return db

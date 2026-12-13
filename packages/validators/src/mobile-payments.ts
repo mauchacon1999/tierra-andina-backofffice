@@ -11,6 +11,9 @@ import { supplierPaymentAccountInputSchema } from "./payables";
  * tokens (messages.ts).
  */
 
+/** Code of the "Pago móvil" payment method (seed data): the close's amount of the payments. */
+export const MOBILE_PAYMENT_METHOD_CODE = "mobile_payment";
+
 /** Digits only: spaces, dots and dashes typed or read by the OCR are removed. 4 to 20 digits. */
 export const mobilePaymentReferenceSchema = z
   .string({ error: message("mobilePayment.referenceInvalid") })

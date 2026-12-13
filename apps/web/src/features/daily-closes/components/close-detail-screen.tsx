@@ -10,6 +10,7 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { CloseForm } from "@/features/daily-closes/components/close-form";
 import { CloseSummary } from "@/features/daily-closes/components/close-summary";
 import { useCloseDetail } from "@/features/daily-closes/hooks/use-close-detail";
+import { CloseMobilePayments } from "@/features/mobile-payments/components/close-mobile-payments";
 import { useErrorMessage } from "@/i18n/use-error-message";
 import { formatBusinessDateLong } from "@/utils/format-date";
 
@@ -67,6 +68,7 @@ export function CloseDetailScreen(): React.JSX.Element {
       ) : (
         <>
           <CloseSummary close={close} />
+          <CloseMobilePayments closeId={close.id} />
           <div className="flex flex-col gap-2 sm:flex-row">
             {close.status === "submitted" && (
               <ConfirmButton

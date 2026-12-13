@@ -3,6 +3,7 @@
 import { normalizeDecimal, type DailyCloseTotals } from "@ta/core";
 import {
   dailyCloseFormSchema,
+  MOBILE_PAYMENT_METHOD_CODE,
   type DailyClose,
   type DailyCloseFormValues,
   type PaymentMethod,
@@ -24,6 +25,7 @@ import {
   useUpdateDailyClose,
 } from "@/features/daily-closes/api/use-daily-closes";
 import { liveCloseTotals } from "@/features/daily-closes/helpers/live-totals";
+import { useCloseMobilePayments } from "@/features/daily-closes/hooks/use-close-mobile-payments";
 import { useErrorMessage } from "@/i18n/use-error-message";
 import { useZodResolver } from "@/i18n/use-zod-resolver";
 
@@ -50,6 +52,11 @@ export type UseCloseFormResult = {
   backToForm: () => void;
   isSubmitting: boolean;
   formError: string | undefined;
+  /**
+   * Registered pagos móviles behind the "Pago móvil" amount. With any, that field shows their
+   * sum and cannot be typed (`lockedMethodId`); the API sums them too.
+   */
+  mobilePayments: { count: number; lockedMethodId: string | null };
 };
 
 const text = (value: string) => normalizeDecimal(value);
@@ -109,6 +116,20 @@ export function useCloseForm(options: UseCloseFormOptions): UseCloseFormResult {
     }
   }, [methods, rows.length, close, form]);
 
+  const mobile = useCloseMobilePayments(
+    options.mode === "edit"
+      ? { closeId: options.close.id }
+      : { businessDate: options.businessDate },
+  );
+  const mobileIndex = methods.findIndex((m) => m.code === MOBILE_PAYMENT_METHOD_CODE);
+  const lockedMethodId = mobile.count > 0 ? (methods[mobileIndex]?.id ?? null) : null;
+  const mobileAmount = text(mobile.totalBs);
+  // The registered payments decide the amount: keep the field on their sum.
+  useEffect(() => {
+    if (lockedMethodId === null || rows[mobileIndex]?.amount === mobileAmount) return;
+    form.setValue(`payments.${mobileIndex}.amount`, mobileAmount);
+  }, [lockedMethodId, mobileIndex, mobileAmount, rows, form]);
+
   const values = useWatch({ control: form.control }) as Values;
 
   const onSubmit = form.handleSubmit((contents) => {
@@ -149,5 +170,6 @@ export function useCloseForm(options: UseCloseFormOptions): UseCloseFormResult {
     backToForm: () => setPending(null),
     isSubmitting: submit.isRunning || update.isRunning || isConfirming,
     formError: form.formState.errors.root?.message,
+    mobilePayments: { count: mobile.count, lockedMethodId },
   };
 }

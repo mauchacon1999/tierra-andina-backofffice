@@ -8,6 +8,7 @@ import {
   isValidBankCode,
   isValidIdDocument,
   isValidMobilePhone,
+  mobilePaymentsForClose,
   normalizeIdDocument,
   normalizeMobilePhone,
   VE_BANKS,
@@ -149,5 +150,27 @@ describe("formatPagoMovilClipboard", () => {
       ...override,
     };
     expect(() => formatPagoMovilClipboard(input)).toThrow(InvalidValueError);
+  });
+});
+
+describe("mobilePaymentsForClose", () => {
+  const pending = [
+    { id: "late", operationDate: "2026-12-12", amountBs: "200" },
+    { id: "today", operationDate: "2026-12-13", amountBs: "1050.5" },
+    { id: "tomorrow", operationDate: "2026-12-14", amountBs: "99" },
+  ];
+
+  test("takes the payments dated up to the close's day and sums them in Bs", () => {
+    const taken = mobilePaymentsForClose(pending, "2026-12-13");
+    expect(taken.payments.map((p) => p.id)).toEqual(["late", "today"]);
+    expect(taken.totalBs).toBe("1250.5000");
+  });
+
+  test("an earlier day's close leaves later payments out", () => {
+    expect(mobilePaymentsForClose(pending, "2026-12-12").totalBs).toBe("200.0000");
+  });
+
+  test("takes nothing when nothing is pending", () => {
+    expect(mobilePaymentsForClose([], "2026-12-13")).toEqual({ payments: [], totalBs: "0.0000" });
   });
 });

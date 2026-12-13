@@ -318,6 +318,7 @@ export type {
   UpdateCustomerInput,
 } from "./customer-credit";
 export {
+  MOBILE_PAYMENT_METHOD_CODE,
   mobilePaymentInputSchema,
   mobilePaymentListQuerySchema,
   mobilePaymentListSchema,

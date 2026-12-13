@@ -55,11 +55,12 @@ Business context and phases live in `docs/plan.md`. Read it before starting a ne
 > accounts), `/local-purchases` (start one;
 > its lines and "Guardar compra" with the invoice's currency and due date live on
 > `/purchases/[id]`), and a supplier on Coche credit lines.
-> **Mobile payments** (in progress; `docs/modules/mobile-payments.md`): table `mobile_payments`,
+> **Mobile payments** (`docs/modules/mobile-payments.md`): table `mobile_payments`,
 > `readMobilePaymentReceipt` in `@ta/core` (reads the OCR text of a receipt photo) and
 > `/api/v1/mobile-payments` (manager/owner; pending until a close takes them, the close's
 > "Pago móvil" is their sum; once in a close only the owner changes them); screen
-> `/mobile-payments` (photo read on the phone with tesseract.js, or typed).
+> `/mobile-payments` (photo read on the phone with tesseract.js, or typed); `/close` shows
+> that sum read-only and `/closes/[date]` lists the close's payments.
 > **Fiados** (phase 3, in progress): API `/api/v1/customers/credit`, `/customers/:id/credit`,
 > payments (owner and manager, the manager today's only; balances per currency, no rate).
 > Next (docs/plan.md): phase 1 leftovers (push,

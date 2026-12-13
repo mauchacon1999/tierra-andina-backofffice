@@ -7,9 +7,11 @@ import {
   submitDailyClose,
 } from "@/features/daily-closes/api/daily-close-requests";
 import { DailyCloseScreen } from "@/features/daily-closes/components/daily-close-screen";
+import { listMobilePayments } from "@/features/mobile-payments/api/mobile-payment-requests";
 import { ApiError } from "@/lib/api";
 import { METHODS, TUESDAY_CLOSE } from "@/testing/close-fixtures";
 import { getDateField, pickDate } from "@/testing/date-field";
+import { BANESCO_PAYMENT, NO_MOBILE_PAYMENTS } from "@/testing/mobile-payment-fixtures";
 import { SwrTestWrapper } from "@/testing/swr-wrapper";
 import { formatBusinessDateLong, todayBusinessDate } from "@/utils/format-date";
 
@@ -28,6 +30,10 @@ vi.mock("@/features/daily-closes/api/daily-close-requests", () => ({
   searchCustomers: vi.fn().mockResolvedValue([{ id: "c1", name: "Sra. María", phone: null }]),
 }));
 
+vi.mock("@/features/mobile-payments/api/mobile-payment-requests", () => ({
+  listMobilePayments: vi.fn(),
+}));
+
 const notFound = new ApiError({ status: 404, code: "CLOSE_NOT_FOUND", message: "No hay cierre" });
 const type = (label: string | RegExp, value: string, within_: HTMLElement = document.body) =>
   fireEvent.input(within(within_).getByLabelText(label), { target: { value } });
@@ -38,6 +44,50 @@ describe("DailyCloseScreen", () => {
     vi.mocked(listPaymentMethods).mockResolvedValue(METHODS);
     vi.mocked(getDailyClose).mockReset();
     vi.mocked(submitDailyClose).mockReset();
+    vi.mocked(listMobilePayments).mockResolvedValue(NO_MOBILE_PAYMENTS);
+  });
+
+  it("with registered pagos móviles, 'Pago móvil' is their sum and cannot be typed", async () => {
+    const today = todayBusinessDate();
+    vi.mocked(getDailyClose).mockRejectedValue(notFound);
+    vi.mocked(listMobilePayments).mockResolvedValue({
+      data: [
+        { ...BANESCO_PAYMENT, operationDate: today },
+        { ...BANESCO_PAYMENT, id: "p2", reference: "1111", amountBs: "200.0000" },
+      ],
+      totalBs: "1450.5000",
+    });
+    vi.mocked(submitDailyClose).mockImplementation(async (close) => ({
+      ...TUESDAY_CLOSE,
+      businessDate: close.businessDate,
+    }));
+    render(<DailyCloseScreen />, { wrapper: SwrTestWrapper });
+
+    const mobile = (await screen.findByLabelText("Pago móvil")) as HTMLInputElement;
+    await waitFor(() => expect(mobile.value).toBe("1450.5"));
+    expect(mobile.readOnly).toBe(true);
+    expect(
+      screen.getByText("Suma de 2 pagos móviles registrados. Se corrigen en su lista, no aquí."),
+    ).toBeDefined();
+
+    type("Punto de venta", "100");
+    fireEvent.click(screen.getByRole("button", { name: "Revisar cierre" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Enviar cierre" }));
+
+    await waitFor(() => expect(submitDailyClose).toHaveBeenCalledOnce());
+    expect(vi.mocked(submitDailyClose).mock.calls[0]![0].payments).toContainEqual({
+      paymentMethodId: METHODS[3]!.id,
+      amount: "1450.5",
+    });
+  });
+
+  it("without registered pagos móviles, 'Pago móvil' is typed as before", async () => {
+    vi.mocked(getDailyClose).mockRejectedValue(notFound);
+    render(<DailyCloseScreen />, { wrapper: SwrTestWrapper });
+
+    const mobile = (await screen.findByLabelText("Pago móvil")) as HTMLInputElement;
+    expect(mobile.readOnly).toBe(false);
+    expect(screen.queryByText(/pagos? móvil(es)? registrados?/)).toBeNull();
   });
 
   it("shows today as text; only the owner can change the date", async () => {

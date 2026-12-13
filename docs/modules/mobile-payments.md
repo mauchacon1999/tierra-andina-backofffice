@@ -29,6 +29,15 @@ into the daily close (owner decisions, 2026-12-13). Business rules: `docs/domain
   (a few MB, then cached by the browser); only that code and model come from the CDN, the photo
   never leaves the phone. The worker stays alive between photos.
 
+## In the daily close screens
+
+- `/close`: with pending payments the close will take (`mobilePaymentsForClose` in @ta/core:
+  dated up to its day), the "Pago móvil" field shows their sum, read-only, with how many there
+  are. Without any, it is typed as before.
+- `/closes/[date]` (owner): "Pagos móviles del cierre" lists the payments of that close with
+  "Corregir" and "Eliminar" (the close's amount is recalculated). It does not show for a close
+  without registered payments. Correcting the close keeps "Pago móvil" read-only on their sum.
+
 ## Reading the receipt (`readMobilePaymentReceipt`)
 
 Best guess per field, `null` when unsure; the manager always reviews the form before saving.
@@ -62,4 +71,4 @@ Best guess per field, `null` when unsure; the manager always reviews the form be
 - [x] `readMobilePaymentReceipt` / `parseReceiptAmount` in `@ta/core`.
 - [x] API `/api/v1/mobile-payments` (`docs/api.http`) and the close taking pending payments.
 - [x] Screen `/mobile-payments` (camera + OCR + form, pending list).
-- [ ] `/close` and `/closes/[date]` show the payments of the close.
+- [x] `/close` and `/closes/[date]` show the payments of the close.

@@ -31,13 +31,13 @@ export type UseMobilePaymentsScreenResult = {
 };
 
 /**
- * Today's pending pagos móviles: the list with its total, "Registrar pago" and the row actions
- * (correct, delete). They stay here until the daily close takes them.
+ * A list of pagos móviles with its row actions (correct, delete) and the form dialog: the
+ * pending ones ("Registrar pago" too), or those of `closeId` (the owner's close detail).
  */
-export function useMobilePaymentsScreen(): UseMobilePaymentsScreenResult {
+export function useMobilePaymentsScreen(closeId?: string): UseMobilePaymentsScreenResult {
   const t = useTranslations("mobilePayments");
   const errorMessage = useErrorMessage();
-  const list = useMobilePayments();
+  const list = useMobilePayments(closeId);
   const remove = useDeleteMobilePayment();
   const [dialog, setDialog] = useState<PaymentDialog>({ kind: "closed" });
   const [actionError, setActionError] = useState<string>();
