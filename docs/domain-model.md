@@ -231,6 +231,13 @@ where a **receiver** checks what arrives.
   2026-11-09). Its credit sales and expenses move with it; the audit keeps both dates.
 - The owner can delete a close, approved or not (owner, 2026-10-17). Its payments, credit
   sales and expenses go with it, the deletion is audited, and that day can be submitted again.
+- **Mobile payments received** (owner, 2026-12-13; `docs/modules/mobile-payments.md`): the
+  manager registers each pago móvil during the day (amount in Bs, reference, operation date,
+  payer's bank, phone and cédula), read from a photo of the customer's phone (OCR on the phone;
+  the photo is never stored) or typed. A reference is registered once per store. Submitting a
+  close takes every pending payment of the store and its "Pago móvil" amount is their sum; a
+  payment registered after that close goes to the next one. Payments are not verified one by
+  one: being registered is enough. Once in a close only the owner changes them.
 
 ---
 
@@ -365,6 +372,7 @@ have no store, sale rows always have one.
 | `payment_methods`      | code (unique), name, currency (`USD`/`VES`), sort_order, is_active                                                                                                                                     |
 | `daily_closes`         | store_id, business_date, submitted_by, card_batch, cash_destination (`kept`/`deposited`), status (`submitted`/`approved`), approved_by, approved_at, note · unique (store_id, business_date) · no rate |
 | `daily_close_payments` | daily_close_id, payment_method_id, amount (in the method's currency) · unique (daily_close_id, payment_method_id)                                                                                      |
+| `mobile_payments`      | store_id, operation_date, amount_bs (> 0), reference (4–20 digits), payer_bank_code, payer_phone, payer_id_document, daily_close_id (NULL = pending), registered_by · unique (store_id, reference)     |
 
 ### 9.7 Receivables, payables, expenses, payroll
 
@@ -407,6 +415,7 @@ erDiagram
   stores ||--o{ daily_closes : records
   daily_closes ||--o{ daily_close_payments : contains
   payment_methods ||--o{ daily_close_payments : used
+  daily_closes ||--o{ mobile_payments : sums
   customers ||--o{ customer_credit_entries : owes
   daily_closes ||--o{ customer_credit_entries : includes
   suppliers ||--o{ payables : owed
@@ -422,7 +431,7 @@ erDiagram
 
 - Every foreign key is the leading column of an index, except `created_by` / `updated_by`
   (never used to filter; `audit_logs` answers "who did what"). Every `business_date` is indexed.
-- Named `CHECK` constraints (`<table>_<rule>_check`), 47 in total:
+- Named `CHECK` constraints (`<table>_<rule>_check`), 50 in total:
   - amounts ≥ 0 and rates > 0 on every money/rate column;
   - `purchase_lines`: packs is null or > 0, gross_quantity > 0, 0 ≤ shrinkage < gross_quantity,
     usable_quantity = gross_quantity − shrinkage, received_packs is null, or
@@ -439,7 +448,8 @@ erDiagram
   - `payable_payments`: applied > 0;
   - `supplier_payment_accounts`: 4-digit bank code, 11-digit 04… phone, V/E/J/G/P + digits;
   - `purchase_trips`: a local purchase has its supplier.
-- Uniques listed in the tables above (19). A purchase line has at most one supplier claim and
+  - `mobile_payments`: amount_bs > 0, reference of 4–20 digits, payer bank code of 4 digits.
+- Uniques listed in the tables above (20). A purchase line has at most one supplier claim and
   is owed by at most one payable line (§9.8). Partial unique index `purchase_trips_one_open_idx`:
   one open Coche trip per store (local purchases do not count).
 - Every CHECK and UNIQUE constraint has an integration test; a meta-test fails if one is added

@@ -103,3 +103,5 @@ export type {
 } from "./payables";
 export { CREDIT_ENTRY_KINDS, customerCreditBalance } from "./customer-credit";
 export type { CreditEntry, CreditEntryKind } from "./customer-credit";
+export { parseReceiptAmount, readMobilePaymentReceipt } from "./mobile-payment-receipt";
+export type { MobilePaymentReading } from "./mobile-payment-receipt";

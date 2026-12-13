@@ -25,6 +25,7 @@ import {
   employees,
   exchangeRates,
   expenses,
+  mobilePayments,
   payableLines,
   payablePayments,
   payables,
@@ -355,6 +356,39 @@ const CASES: CheckCase[] = [
         tx
           .insert(dailyCloses)
           .values(valid.dailyClose(b, { approvedBy: b.user.id, approvedAt: new Date() })),
+    },
+  },
+  // mobile_payments
+  {
+    constraint: "mobile_payments_amount_bs_check",
+    valid: (tx, b) =>
+      tx.insert(mobilePayments).values(valid.mobilePayment(b, { amountBs: "0.01" })),
+    invalid: {
+      zero: (tx, b) => tx.insert(mobilePayments).values(valid.mobilePayment(b, { amountBs: "0" })),
+      negative: (tx, b) =>
+        tx.insert(mobilePayments).values(valid.mobilePayment(b, { amountBs: "-5" })),
+    },
+  },
+  {
+    constraint: "mobile_payments_reference_check",
+    valid: (tx, b) =>
+      tx.insert(mobilePayments).values(valid.mobilePayment(b, { reference: "1234" })),
+    invalid: {
+      "fewer than 4 digits": (tx, b) =>
+        tx.insert(mobilePayments).values(valid.mobilePayment(b, { reference: "123" })),
+      "letters or separators": (tx, b) =>
+        tx.insert(mobilePayments).values(valid.mobilePayment(b, { reference: "0045-1234" })),
+      "more than 20 digits": (tx, b) =>
+        tx.insert(mobilePayments).values(valid.mobilePayment(b, { reference: "1".repeat(21) })),
+    },
+  },
+  {
+    constraint: "mobile_payments_payer_bank_code_check",
+    valid: (tx, b) =>
+      tx.insert(mobilePayments).values(valid.mobilePayment(b, { payerBankCode: null })),
+    invalid: {
+      "not 4 digits": (tx, b) =>
+        tx.insert(mobilePayments).values(valid.mobilePayment(b, { payerBankCode: "134" })),
     },
   },
   {

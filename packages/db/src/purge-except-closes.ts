@@ -37,6 +37,7 @@ import {
 export const KEPT_TABLES = [
   "daily_closes",
   "daily_close_payments",
+  "mobile_payments",
   "payment_methods",
   "products",
   "product_categories",

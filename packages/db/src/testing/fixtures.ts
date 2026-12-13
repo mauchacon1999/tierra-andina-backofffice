@@ -3,6 +3,7 @@ import type {
   dailyClosePayments,
   exchangeRates,
   expenses,
+  mobilePayments,
   payableLines,
   payablePayments,
   priceListLines,
@@ -298,6 +299,18 @@ export const valid = {
       amount: "163344",
       ...o,
     }) satisfies Insert<typeof dailyClosePayments>,
+  mobilePayment: (b: Base, o: Partial<Insert<typeof mobilePayments>> = {}) =>
+    ({
+      storeId: b.store.id,
+      operationDate: "2026-10-13",
+      amountBs: "1250.50",
+      reference: "004512345678",
+      payerBankCode: "0134",
+      payerPhone: "04141234567",
+      payerIdDocument: "V12345678",
+      registeredBy: b.user.id,
+      ...o,
+    }) satisfies Insert<typeof mobilePayments>,
   creditEntry: (b: Base, o: Partial<Insert<typeof customerCreditEntries>> = {}) =>
     ({
       customerId: b.customer.id,

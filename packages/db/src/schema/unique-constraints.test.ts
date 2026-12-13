@@ -24,6 +24,7 @@ import {
   exchangeRates,
   expenseCategories,
   memberships,
+  mobilePayments,
   payableLines,
   payables,
   paymentMethods,
@@ -193,6 +194,15 @@ const CASES: UniqueCase[] = [
     first: async () => undefined,
     duplicate: (tx) =>
       tx.insert(expenseCategories).values({ code: "bags", name: "Bolsas 2", kind: "variable" }),
+  },
+  {
+    constraint: "mobile_payments_store_id_reference_key",
+    label: "the same reference twice in a store",
+    first: (tx, b) => tx.insert(mobilePayments).values(valid.mobilePayment(b)),
+    duplicate: (tx, b) =>
+      tx
+        .insert(mobilePayments)
+        .values(valid.mobilePayment(b, { amountBs: "10", operationDate: "2026-10-14" })),
   },
   {
     constraint: "payroll_payments_employee_id_week_start_key",

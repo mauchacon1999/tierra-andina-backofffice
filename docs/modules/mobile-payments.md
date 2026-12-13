@@ -1,0 +1,48 @@
+# Mobile payments (pagos móviles recibidos)
+
+The pagos móviles customers pay into the shop, registered one by one during the day and summed
+into the daily close (owner decisions, 2026-12-13). Business rules: `docs/domain-model.md` §5.
+
+## Registering a payment
+
+- **Who:** the manager (and the owner), from the manager's phone, as each customer pays.
+- **With a photo:** the customer shows the receipt on their phone; the manager takes a photo.
+  The web runs OCR on the phone (tesseract.js) and passes the text to
+  `readMobilePaymentReceipt` (`@ta/core`), which fills the form. **The photo is never uploaded or
+  stored**: only the data the manager confirms is saved.
+- **Without a photo:** the same form, typed.
+- **Data:** amount in Bs (> 0), reference (digits, 4–20), operation date, and optionally the
+  payer's bank (`VE_BANKS` code), phone and cédula (normalized like the supplier accounts).
+- **Duplicates:** a reference already registered in the store is rejected.
+- No verification step: being registered is enough.
+
+## Reading the receipt (`readMobilePaymentReceipt`)
+
+Best guess per field, `null` when unsure; the manager always reviews the form before saving.
+
+- Amount and reference are read only next to their labels ("Monto", "Bs", "Referencia",
+  "Nro. de operación"…), on the same line or the next one. Dates and phones on those lines are
+  skipped. Both "1.250,50" and "1,250.50" are read.
+- Date: the first valid day-first date ("13/10/2026", "13/10/26", "7 de dic. de 2026").
+- Bank, phone and cédula: from the payer's side of the receipt (after "Banco origen",
+  "Desde"… until "Destino", "Hacia"…). Without labeled sides, only a value that appears alone,
+  because receipts also show the shop's own bank, phone and RIF.
+
+## Link to the daily close
+
+- `mobile_payments.daily_close_id` is NULL while the payment is **pending**.
+- Submitting a close takes **every pending payment of the store** and the close's
+  "Pago móvil" amount (`daily_close_payments`) becomes their sum; the manager no longer types it.
+- A payment registered after the close of its day stays pending and goes to the **next close**.
+- The manager can edit or delete a pending payment; once in a close, **only the owner** can,
+  and the close's "Pago móvil" amount is recalculated.
+- Deleting a close releases its payments (they become pending again).
+- Closes submitted before this module keep their typed "Pago móvil" amount.
+
+## Status
+
+- [x] Table `mobile_payments` (migration `0016_mobile_payments`) and constraint tests.
+- [x] `readMobilePaymentReceipt` / `parseReceiptAmount` in `@ta/core`.
+- [ ] API `/api/v1/mobile-payments` and the close taking pending payments.
+- [ ] Screen `/mobile-payments` (camera + OCR + form, today's pending list).
+- [ ] `/close` and `/closes/[date]` show the payments of the close.

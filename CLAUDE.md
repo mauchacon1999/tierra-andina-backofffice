@@ -5,7 +5,7 @@ It replaces the notebook, WhatsApp and Excel workflow: purchases at the wholesal
 cost and price calculation, daily cash closings, expenses, debts and weekly reports.
 Business context and phases live in `docs/plan.md`. Read it before starting a new feature.
 
-> **Current state (2026-10-18):** monorepo, full database schema in `@ta/db` (35 tables,
+> **Current state (2026-10-18):** monorepo, full database schema in `@ta/db` (36 tables,
 > migrations, idempotent seed, integration tests), Hono API with `/health`, Better Auth
 > (`/api/auth/*`), `requireRole`, audit helper and `GET /api/v1/me`; Next.js status page.
 > Web: login (`/login`), session-protected home. The owner sees this week's
@@ -55,6 +55,8 @@ Business context and phases live in `docs/plan.md`. Read it before starting a ne
 > accounts), `/local-purchases` (start one;
 > its lines and "Guardar compra" with the invoice's currency and due date live on
 > `/purchases/[id]`), and a supplier on Coche credit lines.
+> **Mobile payments** (in progress; `docs/modules/mobile-payments.md`): table `mobile_payments`
+> and `readMobilePaymentReceipt` in `@ta/core` (reads the OCR text of a receipt photo).
 > **Fiados** (phase 3, in progress): API `/api/v1/customers/credit`, `/customers/:id/credit`,
 > payments (owner and manager, the manager today's only; balances per currency, no rate).
 > Next (docs/plan.md): phase 1 leftovers (push,
@@ -210,6 +212,8 @@ Tests of one package: `bun --cwd=packages/core test`, `bun --cwd=apps/web run te
 | Gasto fijo / variable                         | `fixed_expense` / `variable_expense`       |
 | Recepción en camioneta                        | `truck_receipt`                            |
 | Pago móvil                                    | `mobile_payment`                           |
+| Pago móvil recibido de un cliente             | `mobile_payments` (table)                  |
+| Referencia (del pago móvil)                   | `reference`                                |
 | Punto de venta (tarjeta)                      | `card_terminal`                            |
 | Tienda                                        | `store`                                    |
 | Dueño / encargado / receptor                  | `owner` / `manager` / `receiver`           |

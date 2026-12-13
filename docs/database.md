@@ -134,11 +134,11 @@ with the tested ones: adding a CHECK or UNIQUE without a test fails the suite.
 | Purchasing         | `schema/purchasing.ts`   | `purchase_trips`, `purchase_lines`, `supplier_claims`, `shopping_list_items`                                                                    |
 | Tasks              | `schema/tasks.ts`        | `tasks`                                                                                                                                         |
 | Pricing            | `schema/pricing.ts`      | `price_lists`, `price_list_lines`                                                                                                               |
-| Daily close        | `schema/daily-close.ts`  | `payment_methods`, `daily_closes`, `daily_close_payments`                                                                                       |
+| Daily close        | `schema/daily-close.ts`  | `payment_methods`, `daily_closes`, `daily_close_payments`, `mobile_payments`                                                                    |
 | Finance            | `schema/finance.ts`      | `customers`, `customer_credit_entries`, `payables`, `payable_lines`, `payable_payments`, `expense_categories`, `recurring_expenses`, `expenses` |
 | Payroll            | `schema/payroll.ts`      | `employees`, `payroll_payments`, `salary_advances`                                                                                              |
 
-35 tables in total. Migrations live in `packages/db/migrations/` (`bun run db:migrate`
+36 tables in total. Migrations live in `packages/db/migrations/` (`bun run db:migrate`
 applies the pending ones; the journal is `migrations/meta/_journal.json`).
 
 ## Better Auth
